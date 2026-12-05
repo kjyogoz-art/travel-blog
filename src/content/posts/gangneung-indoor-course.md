@@ -7,8 +7,12 @@ period: "2026년 12월"
 pubDate: 2026-11-24
 updatedDate: 2026-11-24
 researchedDate: 2026-11-24
-cover: "/covers/gangneung-indoor-course.svg"
-coverAlt: "강릉 실내 코스 글의 표지. 박물관, 미디어아트, 순두부, 시장을 뜻하는 단순한 도형"
+cover: "/images/covers/gangneung-indoor-course.webp"
+coverText: "추운 날 가기 좋은 강릉 실내 코스"
+coverAlt: "추운 날 가기 좋은 강릉 실내 코스 썸네일. 따뜻한 조명 아래 오래된 소품이 걸린 강릉의 한 카페 안에서 사람이 커피를 준비하는 사진"
+coverCredit:
+  label: "rawkkim, Unsplash"
+  url: "https://unsplash.com/photos/l5t5NtHe8cg"
 places:
   - name: "오죽헌·강릉시립박물관"
     category: "핫스팟"

@@ -78,7 +78,9 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-ra
 .notice { margin: 28px 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--line); color: var(--muted); font-size: .9rem; }
 .notice strong { color: var(--text); margin-right: 6px; }
 
-.cover { border-radius: 6px; border: 1px solid var(--line); margin: 0 0 28px; }
+.cover { margin: 0 0 28px; }
+.cover img { border-radius: 6px; border: 1px solid var(--line); }
+.cover figcaption { margin-top: 6px; color: var(--muted); font-size: .78rem; }
 
 .toc { font-size: .9rem; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .toc strong { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 4px; }

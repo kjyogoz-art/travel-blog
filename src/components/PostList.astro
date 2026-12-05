@@ -1,5 +1,5 @@
 ---
-import { formatDate, withBase, type Destination, type Post } from '../lib/posts';
+import { formatDate, thumbnailPath, withBase, type Destination, type Post } from '../lib/posts';
 
 interface Props {
   posts: Post[];
@@ -27,7 +27,7 @@ const total = destinations.reduce((sum, d) => sum + d.count, 0);
       <li>
         <a class="post-card" href={withBase(`/posts/${post.id}/`)}>
           <img
-            src={withBase(post.data.cover)}
+            src={thumbnailPath(post)}
             alt={post.data.coverAlt}
             width="1200"
             height="630"

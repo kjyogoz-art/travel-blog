@@ -63,8 +63,13 @@ const posts = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date(),
     researchedDate: z.coerce.date().optional(),
-    cover: z.string(),
+    // 썸네일 배경 이미지. public/ 아래 경로를 씁니다. (예: /images/covers/a.webp)
+    cover: z.string().regex(/^\/[^/]/, 'public/ 아래 경로(/로 시작)를 써야 합니다.'),
     coverAlt: z.string(),
+    // 썸네일 사진 위에 얹을 짧은 제목. 없으면 cover 이미지를 그대로 씁니다.
+    coverText: z.string().optional(),
+    // 남의 사진(Unsplash 등)을 쓰면 출처를 넣습니다. 글 상단 표지 아래에 보입니다.
+    coverCredit: source.optional(),
     draft: z.boolean().default(false),
     places: z.array(place).default([]),
   }),

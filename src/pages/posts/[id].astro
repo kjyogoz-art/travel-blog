@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PlaceSection from '../../components/PlaceSection.astro';
-import { formatDate, getPublishedPosts, withBase, type Post } from '../../lib/posts';
+import { formatDate, getPublishedPosts, thumbnailPath, withBase, type Post } from '../../lib/posts';
 import { CATEGORIES } from '../../lib/places';
 
 export async function getStaticPaths() {
@@ -31,7 +31,7 @@ const categoryToc = CATEGORIES.map((c, i) => ({ slug: `place-${i + 1}`, text: c 
 <Base
   title={data.title}
   description={data.description}
-  image={withBase(`/og/posts/${post.id}.jpg`)}
+  image={thumbnailPath(post)}
   imageAlt={data.coverAlt}
   type="article"
   publishedTime={data.pubDate}
@@ -58,7 +58,14 @@ const categoryToc = CATEGORIES.map((c, i) => ({ slug: `place-${i + 1}`, text: c 
       이 글의 장소 정보는 {data.researchedDate ? formatDate(data.researchedDate) : formatDate(data.updatedDate)} 기준이니 방문 전에 다시 확인하세요.
     </p>
 
-    <img class="cover" src={withBase(data.cover)} alt={data.coverAlt} width="1200" height="630" decoding="async" />
+    <figure class="cover">
+      <img src={thumbnailPath(post)} alt={data.coverAlt} width="1200" height="630" decoding="async" />
+      {data.coverCredit && (
+        <figcaption>
+          표지 사진: <a href={data.coverCredit.url} target="_blank" rel="noopener noreferrer">{data.coverCredit.label}</a>
+        </figcaption>
+      )}
+    </figure>
 
     {toc.length > 0 && (
       <nav class="toc" aria-label="목차">

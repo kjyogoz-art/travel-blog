@@ -29,6 +29,10 @@ export function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** 글 썸네일 주소. src/pages/thumbnails/[id].jpg.ts가 빌드할 때 만듭니다. */
+export function thumbnailPath(post: Post): string {
+  return withBase(`/thumbnails/${post.id}.jpg`);
+}
 /** 사이트를 하위 경로에 배포해도 링크가 깨지지 않게 base 경로를 붙입니다. */
 export function withBase(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');

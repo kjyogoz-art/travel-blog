@@ -7,8 +7,12 @@ period: "2026년 12월 25일~27일"
 pubDate: 2026-11-28
 updatedDate: 2026-11-28
 researchedDate: 2026-11-24
-cover: "/covers/gangneung-winter-trip.svg"
-coverAlt: "강릉 겨울 2박 3일 일정 글의 표지. 바다 위 해돋이, 커피잔, 기차를 뜻하는 단순한 도형"
+cover: "/images/covers/gangneung-winter-trip.webp"
+coverText: "강릉 겨울 2박 3일 여행 일정"
+coverAlt: "강릉 겨울 2박 3일 여행 일정 썸네일. 파도가 높게 치는 정동진 바다와 해안 절벽 위의 배 모양 리조트 사진"
+coverCredit:
+  label: "Minku Kang, Unsplash"
+  url: "https://unsplash.com/photos/jMzmP2XEaJ4"
 places:
   - name: "블루앤호텔"
     category: "숙소"

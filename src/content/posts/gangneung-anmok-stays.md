@@ -7,8 +7,12 @@ period: "2026년 12월 25일~27일"
 pubDate: 2026-11-28
 updatedDate: 2026-11-28
 researchedDate: 2026-11-28
-cover: "/covers/gangneung-anmok-stays.svg"
-coverAlt: "강릉 안목해변 숙소 후보 글의 표지. 바다 물결, 해변의 건물, 침대를 뜻하는 단순한 도형"
+cover: "/images/covers/gangneung-anmok-stays.webp"
+coverText: "강릉 안목해변 가성비 숙소 후보 4곳"
+coverAlt: "강릉 안목해변 가성비 숙소 후보 4곳 썸네일. 파란 하늘 아래 흰 파도가 모래사장으로 밀려오는 안목해변 사진"
+coverCredit:
+  label: "A.Y., Unsplash"
+  url: "https://unsplash.com/photos/dSk9mG-tqJQ"
 places:
   - name: "블루앤호텔"
     category: "숙소"
