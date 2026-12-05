@@ -1,0 +1,47 @@
+---
+import { formatDate, withBase, type Destination, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  destinations: Destination[];
+  current?: string;
+}
+
+const { posts, destinations, current } = Astro.props;
+const total = destinations.reduce((sum, d) => sum + d.count, 0);
+---
+<nav class="filter" aria-label="여행지 필터">
+  <a href={withBase('/')} aria-current={current ? undefined : 'page'}>전체 <span>{total}</span></a>
+  {destinations.map((d) => (
+    <a href={withBase(`/destinations/${d.slug}/`)} aria-current={current === d.slug ? 'page' : undefined}>
+      {d.name} <span>{d.count}</span>
+    </a>
+  ))}
+</nav>
+
+{posts.length === 0 ? (
+  <p class="empty">아직 글이 없습니다.</p>
+) : (
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <a class="post-card" href={withBase(`/posts/${post.id}/`)}>
+          <img
+            src={withBase(post.data.cover)}
+            alt={post.data.coverAlt}
+            width="1200"
+            height="630"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="post-card-body">
+            <p class="post-meta">{post.data.destination} · {post.data.period}</p>
+            <h2>{post.data.title}</h2>
+            <p class="post-desc">{post.data.description}</p>
+            <p class="post-date">최종 수정 {formatDate(post.data.updatedDate)}</p>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

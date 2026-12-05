@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import { withBase } from '../lib/posts';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, image, imageAlt, type = 'website' } = Astro.props;
+const siteName = '여행계획 블로그';
+const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+// 절대 주소가 필요한 태그는 astro.config.mjs의 site가 설정된 경우에만 넣습니다.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site && image ? new URL(image, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header">
+      <div class="container">
+        <a class="site-name" href={withBase('/')}>{siteName}</a>
+      </div>
+    </header>
+    <main id="main" class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p>글의 정보는 조사일 기준입니다. 영업시간과 가격은 바뀔 수 있으니 방문 전에 다시 확인하세요.</p>
+      </div>
+    </footer>
+  </body>
+</html>

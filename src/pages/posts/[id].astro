@@ -1,0 +1,79 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PlaceSection from '../../components/PlaceSection.astro';
+import { formatDate, getPublishedPosts, withBase, type Post } from '../../lib/posts';
+import { CATEGORIES } from '../../lib/places';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+
+// FR-04: 본문의 h2와 장소 정보 섹션으로 목차를 만듭니다.
+const hasPlaces = data.places.length > 0;
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(hasPlaces ? [{ slug: 'place-info', text: '장소 정보' }] : []),
+];
+const categoryToc = CATEGORIES.map((c, i) => ({ slug: `place-${i + 1}`, text: c })).filter((c) =>
+  data.places.some((p) => p.category === c.text),
+);
+---
+<Base title={data.title} description={data.description} image={withBase(data.cover)} imageAlt={data.coverAlt} type="article">
+  <article class="post">
+    <header class="post-header">
+      <p class="post-meta">
+        <a href={withBase(`/destinations/${data.destinationSlug}/`)}>{data.destination}</a> · {data.period}
+      </p>
+      <h1>{data.title}</h1>
+      <p class="post-desc">{data.description}</p>
+      <dl class="dates">
+        <div><dt>게시일</dt><dd><time datetime={formatDate(data.pubDate)}>{formatDate(data.pubDate)}</time></dd></div>
+        <div><dt>최종 수정일</dt><dd><time datetime={formatDate(data.updatedDate)}>{formatDate(data.updatedDate)}</time></dd></div>
+        {data.researchedDate && (
+          <div><dt>장소 조사일</dt><dd><time datetime={formatDate(data.researchedDate)}>{formatDate(data.researchedDate)}</time></dd></div>
+        )}
+      </dl>
+    </header>
+
+    <p class="notice" role="note">
+      <strong>확인 안내</strong> 영업시간, 가격, 운영 여부는 바뀔 수 있습니다.
+      이 글의 장소 정보는 {data.researchedDate ? formatDate(data.researchedDate) : formatDate(data.updatedDate)} 기준이니 방문 전에 다시 확인하세요.
+    </p>
+
+    <img class="cover" src={withBase(data.cover)} alt={data.coverAlt} width="1200" height="630" decoding="async" />
+
+    {toc.length > 0 && (
+      <nav class="toc" aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          {toc.map((item) => (
+            <li>
+              <a href={`#${item.slug}`}>{item.text}</a>
+              {item.slug === 'place-info' && categoryToc.length > 0 && (
+                <ol>
+                  {categoryToc.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}
+                </ol>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <PlaceSection places={data.places} destination={data.destination} />
+  </article>
+</Base>

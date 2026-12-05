@@ -1,0 +1,95 @@
+---
+import type { Post } from '../lib/posts';
+import { withBase } from '../lib/posts';
+import { CATEGORIES, CERTAINTY_CLASS, mapLinks } from '../lib/places';
+import PlaceCard from './PlaceCard.astro';
+
+interface Props {
+  places: Post['data']['places'];
+  destination: string;
+}
+
+const { places, destination } = Astro.props;
+const groups = CATEGORIES.map((category, index) => ({
+  category,
+  id: `place-${index + 1}`,
+  places: places.filter((p) => p.category === category),
+})).filter((g) => g.places.length > 0);
+
+const query = (p: (typeof places)[number]) =>
+  p.mapQuery ?? (p.name.includes(destination) ? p.name : `${destination} ${p.name}`);
+
+// 사진, 요약, 편의시설 중 하나라도 있는 장소는 표 위에 카드로도 보여줍니다.
+const hasCard = (p: (typeof places)[number]) =>
+  Boolean(p.photos?.length || p.summary || p.amenities?.length || p.rooms || p.rating);
+---
+{groups.length > 0 && (
+  <section class="places" aria-labelledby="place-info">
+    <h2 id="place-info">장소 정보</h2>
+    <p class="legend">
+      <span class="badge ok">확인됨</span> 관광공사·공식 사이트에서 확인
+      <span class="badge part">일부 확인</span> 일부만 확인, 비공식·오래된 자료, 출처끼리 다름
+      <span class="badge no">확인 못 함</span> 근거를 찾지 못함
+    </p>
+
+    {groups.map((group) => (
+      <>
+        <h3 id={group.id}>{group.category}</h3>
+        {group.places.some(hasCard) && (
+          <div class="place-cards">
+            {group.places.map((p, i) =>
+              hasCard(p) && <PlaceCard place={p} id={`${group.id}-${i + 1}`} map={mapLinks(query(p))} />,
+            )}
+          </div>
+        )}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">장소</th>
+                <th scope="col">주소</th>
+                <th scope="col">예상 비용</th>
+                <th scope="col">운영·휴무</th>
+                <th scope="col">확실성</th>
+                <th scope="col">출처·지도</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.places.map((p) => {
+                const map = mapLinks(query(p));
+                return (
+                  <tr>
+                    <td>
+                      <strong>{p.name}</strong>
+                      {p.area && <small>{p.area}</small>}
+                      {p.image && (
+                        <img class="place-img" src={withBase(p.image)} alt={p.imageAlt} loading="lazy" decoding="async" />
+                      )}
+                    </td>
+                    <td>{p.address ?? <span class="unk">확인 못 함</span>}</td>
+                    <td>{p.cost ?? <span class="unk">확인 못 함</span>}</td>
+                    <td>
+                      {p.hours === null ? <span class="unk">운영시간 확인 못 함</span> : p.hours}
+                      {p.closed && <small>휴무: {p.closed}</small>}
+                      {p.note && <small>{p.note}</small>}
+                    </td>
+                    <td><span class={`badge ${CERTAINTY_CLASS[p.certainty]}`}>{p.certainty}</span></td>
+                    <td class="links">
+                      {p.sources.map((s) => (
+                        <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                      ))}
+                      <span class="map-links">
+                        <a href={map.naver} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} 네이버지도에서 보기`}>네이버지도</a>
+                        <a href={map.kakao} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} 카카오맵에서 보기`}>카카오맵</a>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+  </section>
+)}

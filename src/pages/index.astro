@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getDestinations, getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const destinations = getDestinations(posts);
+---
+<Base title="여행계획 블로그" description="웹에서 확인한 정보로 정리한 여행 계획과 코스">
+  <section class="intro">
+    <h1>여행계획 블로그</h1>
+    <p>웹에서 확인한 정보로 여행 코스를 정리합니다. 장소마다 출처와 확실성을 함께 적습니다.</p>
+  </section>
+  <PostList posts={posts} destinations={destinations} />
+</Base>

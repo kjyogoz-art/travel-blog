@@ -1,0 +1,65 @@
+---
+import type { Post } from '../lib/posts';
+import { withBase } from '../lib/posts';
+import { CERTAINTY_CLASS } from '../lib/places';
+
+interface Props {
+  place: Post['data']['places'][number];
+  id: string;
+  map: { naver: string; kakao: string };
+}
+
+const { place: p, id, map } = Astro.props;
+const hoursLabel = p.category === '숙소' ? '체크인·체크아웃' : '운영시간';
+---
+<article class="place-card" id={id} aria-labelledby={`${id}-name`}>
+  <h4 id={`${id}-name`}>{p.name}</h4>
+  <p class="place-card-meta">
+    {p.area && <span>{p.area}</span>}
+    {p.rating && <span>평점 {p.rating}</span>}
+    {p.cost && <span>{p.cost}</span>}
+  </p>
+
+  {p.photos && p.photos.length > 0 && (
+    <figure class="place-photos">
+      <div class="photo-grid">
+        {p.photos.map((ph) => (
+          <img src={withBase(ph.src)} alt={ph.alt} width="960" height="720" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      {p.photoCredit && (
+        <figcaption>
+          사진 출처: <a href={p.photoCredit.url} target="_blank" rel="noopener noreferrer">{p.photoCredit.label}</a>
+        </figcaption>
+      )}
+    </figure>
+  )}
+
+  {p.summary && <p class="place-summary">{p.summary}</p>}
+
+  <dl class="place-facts">
+    <div><dt>주소</dt><dd>{p.address ?? <span class="unk">확인 못 함</span>}</dd></div>
+    {p.hours !== undefined && (
+      <div><dt>{hoursLabel}</dt><dd>{p.hours ?? <span class="unk">확인 못 함</span>}</dd></div>
+    )}
+    {p.rooms && <div><dt>객실·인원</dt><dd>{p.rooms}</dd></div>}
+    <div><dt>확실성</dt><dd><span class={`badge ${CERTAINTY_CLASS[p.certainty]}`}>{p.certainty}</span>{p.note && <small>{p.note}</small>}</dd></div>
+  </dl>
+
+  {p.amenities && p.amenities.length > 0 && (
+    <>
+      <p class="amenities-title">편의시설</p>
+      <ul class="amenities">
+        {p.amenities.map((a) => <li>{a}</li>)}
+      </ul>
+    </>
+  )}
+
+  <p class="place-card-links">
+    {p.sources.map((s) => (
+      <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+    ))}
+    <a href={map.naver} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} 네이버지도에서 보기`}>네이버지도</a>
+    <a href={map.kakao} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} 카카오맵에서 보기`}>카카오맵</a>
+  </p>
+</article>
