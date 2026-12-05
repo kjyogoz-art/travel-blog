@@ -1,0 +1,42 @@
+# main 브랜치에 올리면 블로그를 빌드해서 GitHub Pages에 배포합니다.
+# 처음 한 번은 저장소 Settings > Pages > Source를 "GitHub Actions"로 바꿔야 합니다.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Actions 탭에서 직접 실행할 수도 있습니다.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 연달아 올려도 배포가 겹치지 않게 하나씩 실행합니다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      # 공유 미리보기 이미지(og:image)에 들어가는 한글 제목을 그리려면 한글 글꼴이 필요합니다.
+      - name: Install Korean font
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - name: Install, build, and upload
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -28,7 +28,15 @@ const categoryToc = CATEGORIES.map((c, i) => ({ slug: `place-${i + 1}`, text: c 
   data.places.some((p) => p.category === c.text),
 );
 ---
-<Base title={data.title} description={data.description} image={withBase(data.cover)} imageAlt={data.coverAlt} type="article">
+<Base
+  title={data.title}
+  description={data.description}
+  image={withBase(`/og/posts/${post.id}.jpg`)}
+  imageAlt={data.coverAlt}
+  type="article"
+  publishedTime={data.pubDate}
+  modifiedTime={data.updatedDate}
+>
   <article class="post">
     <header class="post-header">
       <p class="post-meta">

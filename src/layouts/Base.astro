@@ -1,21 +1,51 @@
 ---
 import '../styles/global.css';
 import { withBase } from '../lib/posts';
-
+import { OG_HEIGHT, OG_WIDTH } from '../lib/og';
 interface Props {
   title: string;
   description: string;
+  /** 공유 미리보기 이미지(1200x630 JPG). 없으면 사이트 기본 이미지를 씁니다. */
   image?: string;
   imageAlt?: string;
   type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
 }
-
-const { title, description, image, imageAlt, type = 'website' } = Astro.props;
 const siteName = '여행계획 블로그';
+const {
+  title,
+  description,
+  image = withBase('/og/site.jpg'),
+  imageAlt = `${siteName} 로고와 이름`,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
 const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
-// 절대 주소가 필요한 태그는 astro.config.mjs의 site가 설정된 경우에만 넣습니다.
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const ogImage = Astro.site && image ? new URL(image, Astro.site).href : undefined;
+// 검색엔진과 메신저는 절대 주소만 읽습니다. site는 astro.config.mjs에 있습니다.
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(image, site).href;
+const home = new URL(withBase('/'), site).href;
+// 글 페이지에는 구글이 글의 제목·날짜·이미지를 정확히 읽도록 구조화 데이터를 넣습니다.
+const jsonLd =
+  type === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        image: [ogImage],
+        datePublished: publishedTime?.toISOString(),
+        dateModified: (modifiedTime ?? publishedTime)?.toISOString(),
+        inLanguage: 'ko-KR',
+        mainEntityOfPage: canonical,
+        author: { '@type': 'Organization', name: siteName, url: home },
+      }
+    : { '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, url: home, inLanguage: 'ko-KR' };
+// 제목에 "</script>"가 들어가도 스크립트 태그가 끝나지 않게 < 를 바꿉니다.
+const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="ko">
@@ -24,16 +54,24 @@ const ogImage = Astro.site && image ? new URL(image, Astro.site).href : undefine
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {canonical && <meta property="og:url" content={canonical} />}
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={jsonLdText} />
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
